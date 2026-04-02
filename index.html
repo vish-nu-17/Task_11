@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Web Page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e8ecf4;
+      --card: #ffffff;
+      --text: #1a1d26;
+      --muted: #5c6370;
+      --accent: #3d5afe;
+      --accent-hover: #304ffe;
+      --radius: 14px;
+      --shadow: 0 8px 32px rgba(26, 29, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.35s ease;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    section {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    section h2 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 1rem;
+    }
+
+    /* Background color */
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .color-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .color-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .btn-random {
+      padding: 0.55rem 1rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-random:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-random:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Live text */
+    .field {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      border: 1px solid #d8dde8;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+    }
+
+    .field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(61, 90, 254, 0.15);
+    }
+
+    .live-out {
+      min-height: 2.75rem;
+      padding: 0.75rem 1rem;
+      background: #f4f6fa;
+      border-radius: 10px;
+      font-size: 1rem;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .live-out:empty::before {
+      content: "Type above to see text here…";
+      color: #9aa3b2;
+    }
+
+    /* Password */
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .pw-wrap .field {
+      margin-bottom: 0;
+      padding-right: 5rem;
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0.4rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: #eef1ff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .toggle-pw:hover {
+      background: #e0e5ff;
+    }
+
+    /* Slider */
+    .slider-box {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1a1d26;
+      aspect-ratio: 16 / 9;
+    }
+
+    .slider-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slider-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.85rem;
+      gap: 0.75rem;
+    }
+
+    .slider-btn {
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #f4f6fa;
+      border: 1px solid #d8dde8;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .slider-btn:hover:not(:disabled) {
+      background: #e8ecf4;
+    }
+
+    .slider-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .dots {
+      display: flex;
+      gap: 0.4rem;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #c8ced9;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.15);
+    }
+
+    /* Counter */
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .counter-val {
+      font-size: 2.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 4ch;
+      text-align: center;
+    }
+
+    .counter-btn {
+      width: 52px;
+      height: 52px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      line-height: 1;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .counter-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .counter-btn:active {
+      transform: scale(0.96);
+    }
+
+    .counter-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Interactive demo</h1>
+      <p>Background colors, live typing, password toggle, image slider, and counter.</p>
+    </header>
+
+    <div class="grid">
+      <section aria-labelledby="sec-bg">
+        <h2 id="sec-bg">1. Background color</h2>
+        <div class="color-row">
+          <button type="button" class="color-btn" style="background:#e8ecf4" data-color="#e8ecf4" aria-label="Light gray background"></button>
+          <button type="button" class="color-btn" style="background:#e3f2fd" data-color="#e3f2fd" aria-label="Light blue background"></button>
+          <button type="button" class="color-btn" style="background:#f3e5f5" data-color="#f3e5f5" aria-label="Light purple background"></button>
+          <button type="button" class="color-btn" style="background:#e8f5e9" data-color="#e8f5e9" aria-label="Light green background"></button>
+          <button type="button" class="color-btn" style="background:#fff3e0" data-color="#fff3e0" aria-label="Light orange background"></button>
+          <button type="button" class="btn-random" id="btnRandomBg">Random</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-live">
+        <h2 id="sec-live">2. Live text</h2>
+        <label for="liveInput" class="visually-hidden">Type to mirror below</label>
+        <input type="text" id="liveInput" class="field" placeholder="Type something…" autocomplete="off" />
+        <div class="live-out" id="liveOut" role="status" aria-live="polite"></div>
+      </section>
+
+      <section aria-labelledby="sec-pw">
+        <h2 id="sec-pw">3. Password</h2>
+        <div class="pw-wrap">
+          <input type="password" id="pwInput" class="field" placeholder="Enter password" autocomplete="current-password" />
+          <button type="button" class="toggle-pw" id="togglePw" aria-pressed="false" aria-controls="pwInput">Show</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-slider">
+        <h2 id="sec-slider">4. Image slider</h2>
+        <div class="slider-box" role="region" aria-roledescription="carousel" aria-label="Photo gallery">
+          <div class="slider-track" id="sliderTrack">
+            <img class="slide" src="https://picsum.photos/seed/slide1/800/450" alt="Landscape sample 1" width="800" height="450" />
+            <img class="slide" src="https://picsum.photos/seed/slide2/800/450" alt="Landscape sample 2" width="800" height="450" />
+            <img class="slide" src="https://picsum.photos/seed/slide3/800/450" alt="Landscape sample 3" width="800" height="450" />
+          </div>
+        </div>
+        <div class="slider-nav">
+          <button type="button" class="slider-btn" id="prevSlide" aria-label="Previous image">← Prev</button>
+          <div class="dots" id="dots" role="tablist" aria-label="Slide indicators"></div>
+          <button type="button" class="slider-btn" id="nextSlide" aria-label="Next image">Next →</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-counter">
+        <h2 id="sec-counter">5. Counter</h2>
+        <div class="counter-row">
+          <button type="button" class="counter-btn" id="decBtn" aria-label="Decrease">−</button>
+          <span class="counter-val" id="counterVal">0</span>
+          <button type="button" class="counter-btn" id="incBtn" aria-label="Increase">+</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Background color
+      var body = document.body;
+      document.querySelectorAll(".color-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          body.style.backgroundColor = btn.getAttribute("data-color");
+        });
+      });
+      document.getElementById("btnRandomBg").addEventListener("click", function () {
+        var h = Math.floor(Math.random() * 360);
+        body.style.backgroundColor = "hsl(" + h + ", 45%, 92%)";
+      });
+
+      // 2. Live text
+      var liveInput = document.getElementById("liveInput");
+      var liveOut = document.getElementById("liveOut");
+      liveInput.addEventListener("input", function () {
+        liveOut.textContent = liveInput.value;
+      });
+
+      // 3. Password toggle
+      var pwInput = document.getElementById("pwInput");
+      var togglePw = document.getElementById("togglePw");
+      togglePw.addEventListener("click", function () {
+        var hidden = pwInput.type === "password";
+        pwInput.type = hidden ? "text" : "password";
+        togglePw.textContent = hidden ? "Hide" : "Show";
+        togglePw.setAttribute("aria-pressed", hidden ? "true" : "false");
+      });
+
+      // 4. Slider
+      var track = document.getElementById("sliderTrack");
+      var slides = track.querySelectorAll(".slide");
+      var n = slides.length;
+      var index = 0;
+      var dotsEl = document.getElementById("dots");
+      var prevBtn = document.getElementById("prevSlide");
+      var nextBtn = document.getElementById("nextSlide");
+
+      for (var i = 0; i < n; i++) {
+        var dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot" + (i === 0 ? " active" : "");
+        dot.setAttribute("aria-label", "Go to slide " + (i + 1));
+        dot.setAttribute("role", "tab");
+        dot.addEventListener("click", function (j) {
+          return function () {
+            goTo(j);
+          };
+        }(i));
+        dotsEl.appendChild(dot);
+      }
+
+      var dotNodes = dotsEl.querySelectorAll(".dot");
+
+      function updateSlider() {
+        track.style.transform = "translateX(-" + index * 100 + "%)";
+        dotNodes.forEach(function (d, j) {
+          d.classList.toggle("active", j === index);
+        });
+      }
+
+      function goTo(i) {
+        index = ((i % n) + n) % n;
+        updateSlider();
+      }
+
+      prevBtn.addEventListener("click", function () {
+        goTo(index - 1);
+      });
+      nextBtn.addEventListener("click", function () {
+        goTo(index + 1);
+      });
+
+      updateSlider();
+
+      // 5. Counter
+      var count = 0;
+      var counterVal = document.getElementById("counterVal");
+      document.getElementById("incBtn").addEventListener("click", function () {
+        count++;
+        counterVal.textContent = String(count);
+      });
+      document.getElementById("decBtn").addEventListener("click", function () {
+        count--;
+        counterVal.textContent = String(count);
+      });
+    })();
+  </script>
+</body>
+</html>
